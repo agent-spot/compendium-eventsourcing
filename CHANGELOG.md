@@ -7,6 +7,12 @@ the change below, earlier releases are described by their GitHub Release notes.
 
 ## [Unreleased]
 
+### Fork agent-spot: dependencies per target
+
+- The net9.0 target goes back to the floors 1.0.2 shipped with, Npgsql 9.0.4 and Dapper 2.1.35. Npgsql 10 reads a
+  PostgreSQL `date` as `DateOnly` instead of `DateTime`, which breaks a .NET 9 consumer that maps such a column to
+  `DateTime`; a patch of the adapter must not bring that change. net10.0 keeps Npgsql 10.0.3 and Dapper 2.1.86.
+
 ### Tests
 - Un append unique de 499, 500 et 1 000 événements, puis de 100 000, est vérifié sur un vrai PostgreSQL (ordre, version). La voie COPY (500 événements et plus), corrigée le 30/09, n'était couverte par aucun test actif.
 - Un gros lot sur une version périmée est refusé et n'écrit rien.
