@@ -7,6 +7,13 @@ the change below, earlier releases are described by their GitHub Release notes.
 
 ## [Unreleased]
 
+### Tests
+- Un append unique de 499, 500 et 1 000 événements, puis de 100 000, est vérifié sur un vrai PostgreSQL (ordre, version). La voie COPY (500 événements et plus), corrigée le 30/09, n'était couverte par aucun test actif.
+- Un gros lot sur une version périmée est refusé et n'écrit rien.
+
+### Fork agent-spot
+- La release du fork publie seulement dans le registre GitHub Packages d'agent-spot (tags `vX.Y.Z-agentspot.N`), jamais sur nuget.org.
+
 ### Changed
 
 - **`Compendium.Adapters.PostgreSQL` now targets `net9.0` and `net10.0`.** .NET 9
