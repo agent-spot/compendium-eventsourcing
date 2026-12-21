@@ -7,6 +7,15 @@ the change below, earlier releases are described by their GitHub Release notes.
 
 ## [Unreleased]
 
+### Fork agent-spot: the projections' stream never leaves a hole
+
+- `PostgreSqlStreamingEventStore.StreamEventsAsync` read each batch after the next position but one: past a full batch
+  (`BatchSize` events), the event right after it was never handed over, and a projection read from its start skipped one
+  event per thousand. The next batch now starts right after the last event handed over.
+- On an event it cannot read, the stream stopped (1.1.0-agentspot.1) but dropped the whole batch, the readable events before
+  it included: they are now handed over first, then the stream stops on it. Any other failure to read a row stops the stream
+  too, instead of skipping that row.
+
 ### Fork agent-spot: dependencies per target
 
 - The net9.0 target goes back to the floors 1.0.2 shipped with, Npgsql 9.0.4 and Dapper 2.1.35. Npgsql 10 reads a
