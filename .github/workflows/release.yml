@@ -1,13 +1,16 @@
-name: Release
+name: Release (agent-spot)
 
+# Fork agent-spot/compendium-eventsourcing : ce fork publie UNIQUEMENT dans le registre
+# privé d'agent-spot (GitHub Packages), jamais sur nuget.org ni dans le registre SCOJH.
+# Versions suffixées « -agentspot.N » (tag vX.Y.Z-agentspot.N), pour ne jamais se
+# confondre avec une version publique. Les apps mappent ces seuls paquets vers ce flux.
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*-agentspot.*"]
 
 permissions:
   contents: write
   packages: write
-  id-token: write  # nuget.org Trusted Publishing (OIDC)
 
 jobs:
   pack-publish:
@@ -60,35 +63,12 @@ jobs:
           count=$(ls artifacts/*.nupkg 2>/dev/null | wc -l)
           test "$count" -ge "1" || { echo "Expected at least 1 .nupkg in artifacts/ (postgresql adapter), found $count"; exit 1; }
 
-      # GitHub Packages first: it only needs GITHUB_TOKEN, and downstream consumers
-      # (Nexus Directory.Packages.props) restore from this feed.
-      - name: Push to GitHub Packages (primary feed)
+      - name: Push to the agent-spot registry (GitHub Packages, private)
         run: |
+          case "$GITHUB_REF_NAME" in *-agentspot.*) ;; *) echo "::error::tag sans suffixe -agentspot.N"; exit 1;; esac
           dotnet nuget push "artifacts/*.nupkg" \
             --api-key ${{ secrets.GITHUB_TOKEN }} \
-            --source https://nuget.pkg.github.com/SCOJH/index.json \
-            --skip-duplicate
-
-      # Trusted Publishing: OIDC -> cle ephemere nuget.org (policy SCOJH/<repo> + release.yml, owner sachahennaut)
-      - name: NuGet login (OIDC)
-        id: nuget-login
-        continue-on-error: true
-        uses: NuGet/login@v1
-        with:
-          user: sachahennaut
-
-      - name: Push to nuget.org
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY || secrets.NUGET_API_KEY }}
-        run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::error::Pas de credential nuget.org : OIDC KO et NUGET_API_KEY vide."
-            echo "::error::La release ne publie RIEN. Un warning ici a masque 5 semaines de faux vert (cf. sassy-backlog#432)."
-            exit 1
-          fi
-          dotnet nuget push "artifacts/*.nupkg" \
-            --api-key "$NUGET_API_KEY" \
-            --source https://api.nuget.org/v3/index.json \
+            --source https://nuget.pkg.github.com/agent-spot/index.json \
             --skip-duplicate
 
       - name: Create GitHub Release
