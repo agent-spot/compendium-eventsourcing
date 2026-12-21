@@ -71,9 +71,9 @@ jobs:
             --source https://nuget.pkg.github.com/agent-spot/index.json \
             --skip-duplicate
 
+      # Notes only: the fork is public, the packages stay in the private registry (never attached here).
       - name: Create GitHub Release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64  # v3.0.3
         with:
-          files: artifacts/*.nupkg
           generate_release_notes: true
           prerelease: ${{ contains(github.ref, '-preview') || contains(github.ref, '-rc') || contains(github.ref, '-alpha') || contains(github.ref, '-beta') }}
